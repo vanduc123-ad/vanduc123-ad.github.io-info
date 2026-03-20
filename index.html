@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VAN DUC MCBER - NEWS TERMINAL</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap');
+
+        :root {
+            --neon-blue: #00f3ff;
+            --neon-pink: #ff00ff;
+            --bg-dark: #050505;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: white;
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .cyber-font {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .neon-border {
+            border: 2px solid var(--neon-blue);
+            box-shadow: 0 0 15px var(--neon-blue), inset 0 0 5px var(--neon-blue);
+        }
+
+        .neon-text-blue {
+            text-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        .neon-text-pink {
+            text-shadow: 0 0 10px var(--neon-pink);
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .post-card {
+            transition: all 0.3s ease;
+            border-left: 4px solid var(--neon-pink);
+        }
+
+        .post-card:hover {
+            transform: translateX(10px);
+            background: rgba(255, 0, 255, 0.1);
+            box-shadow: 0 0 20px rgba(255, 0, 255, 0.2);
+        }
+
+        /* Scanline Effect */
+        body::before {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), 
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 9999;
+            pointer-events: none;
+            background-size: 100% 4px, 3px 100%;
+        }
+
+        input, textarea {
+            background: rgba(0, 0, 0, 0.5) !important;
+            border: 1px solid var(--neon-blue) !important;
+            color: var(--neon-blue) !important;
+        }
+
+        .btn-post {
+            background: var(--neon-blue);
+            color: black;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn-post:hover {
+            box-shadow: 0 0 20px var(--neon-blue);
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <!-- Header -->
+    <header class="max-w-4xl mx-auto text-center mb-12">
+        <h1 class="cyber-font text-4xl md:text-6xl font-bold neon-text-blue mb-2 tracking-widest">
+            VAN DUC MCBER
+        </h1>
+        <p class="text-sm md:text-base neon-text-pink uppercase tracking-tighter">
+            Hệ Thống Đăng Tin Siêu Vip - v2.0
+        </p>
+    </header>
+
+    <main class="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
+        
+        <!-- Admin Panel (Đăng bài) -->
+        <section class="md:col-span-1">
+            <div class="glass-panel p-6 rounded-lg neon-border">
+                <h2 class="cyber-font text-xl mb-4 text-cyan-400">ĐĂNG TIN MỚI</h2>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs uppercase mb-1">Tiêu đề</label>
+                        <input type="text" id="postTitle" class="w-full p-2 rounded outline-none" placeholder="Nhập tiêu đề...">
+                    </div>
+                    <div>
+                        <label class="block text-xs uppercase mb-1">Nội dung</label>
+                        <textarea id="postContent" rows="4" class="w-full p-2 rounded outline-none" placeholder="Bạn đang nghĩ gì?"></textarea>
+                    </div>
+                    <button onclick="addPost()" class="w-full py-2 btn-post rounded uppercase cyber-font">
+                        XÁC NHẬN ĐĂNG
+                    </button>
+                </div>
+            </div>
+
+            <div class="mt-8 p-4 glass-panel border border-pink-500 rounded text-xs text-gray-400">
+                <p>Hướng dẫn: Nhập thông tin vào ô trên và nhấn nút. Tin tức sẽ xuất hiện ngay lập tức ở cột bên phải.</p>
+                <p class="mt-2 text-pink-400 font-bold">Người tạo: VanDucMCBer</p>
+            </div>
+        </section>
+
+        <!-- Feed (Danh sách bài đăng) -->
+        <section class="md:col-span-2">
+            <h2 class="cyber-font text-2xl mb-6 neon-text-blue flex items-center">
+                <span class="mr-2">●</span> BẢNG TIN TRỰC TUYẾN
+            </h2>
+            
+            <div id="postFeed" class="space-y-6">
+                <!-- Posts will appear here -->
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // Khởi tạo dữ liệu từ LocalStorage hoặc mảng trống
+        let posts = JSON.parse(localStorage.getItem('myPosts')) || [
+            {
+                title: "Chào mừng đến với hệ thống!",
+                content: "Đây là bài đăng mẫu. Bạn có thể xóa nó và đăng tin mới của riêng mình.",
+                date: new Date().toLocaleString()
+            }
+        ];
+
+        function renderPosts() {
+            const feed = document.getElementById('postFeed');
+            feed.innerHTML = '';
+
+            posts.forEach((post, index) => {
+                const postHTML = `
+                    <div class="post-card glass-panel p-6 rounded-lg relative overflow-hidden">
+                        <div class="flex justify-between items-start">
+                            <h3 class="cyber-font text-xl text-white mb-2">${post.title}</h3>
+                            <button onclick="deletePost(${index})" class="text-pink-500 hover:text-white text-xs uppercase font-bold">Xóa</button>
+                        </div>
+                        <p class="text-gray-300 leading-relaxed">${post.content}</p>
+                        <div class="mt-4 text-[10px] text-cyan-500 font-mono uppercase tracking-widest">
+                            Ngày đăng: ${post.date} | ID: #${Math.floor(Math.random() * 90000) + 10000}
+                        </div>
+                    </div>
+                `;
+                feed.innerHTML += postHTML;
+            });
+        }
+
+        function addPost() {
+            const titleInput = document.getElementById('postTitle');
+            const contentInput = document.getElementById('postContent');
+
+            if (!titleInput.value || !contentInput.value) {
+                alert("Vui lòng nhập đầy đủ tiêu đề và nội dung!");
+                return;
+            }
+
+            const newPost = {
+                title: titleInput.value,
+                content: contentInput.value,
+                date: new Date().toLocaleString()
+            };
+
+            posts.unshift(newPost); // Thêm vào đầu danh sách
+            localStorage.setItem('myPosts', JSON.stringify(posts));
+            
+            // Xóa form
+            titleInput.value = '';
+            contentInput.value = '';
+            
+            renderPosts();
+        }
+
+        function deletePost(index) {
+            if(confirm("Xác nhận xóa bản tin này?")) {
+                posts.splice(index, 1);
+                localStorage.setItem('myPosts', JSON.stringify(posts));
+                renderPosts();
+            }
+        }
+
+        // Chạy lần đầu khi load trang
+        window.onload = renderPosts;
+    </script>
+</body>
+</html>
+
